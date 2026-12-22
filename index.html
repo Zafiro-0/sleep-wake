@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>个性化入睡补偿与体动分析自适应睡眠唤醒系统设计 · 周奕轩</title>
+<link rel="stylesheet" href="style.css"><script defer src="main.js"></script></head>
+<body id="top">
+<header><div class="wrap bar"><a class="logo" href="#top"><svg width="36" height="34" viewBox="0 0 36 34" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M2 16v3m5-9v14m5-20v26m5-21v16m5-11v7m5-12v16m5-11v5"/></svg>Sleep &amp; Wake</a>
+<nav><a href="#about">研究概述</a><a href="#demo">唤醒模拟</a><a href="#method">研究方法</a><a href="#data">数据与文献</a></nav>
+<button id="menu" aria-expanded="false" aria-label="导航菜单">☰</button></div></header>
+<main>
+<div class="hero"><div class="wrap front">
+<div class="tag">北京交通大学　 /　本科毕业设计</div>
+<h1>个性化入睡补偿与体动分析<br>自适应睡眠唤醒系统设计</h1>
+<p class="english" lang="en">Design of an Adaptive Sleep Wake-Up System Based on<br> Personalized Sleep Latency Compensation and Actigraphy</p>
+<div class="by"><strong>周奕轩</strong> <span>电子信息工程学院 · 通信工程</span></div>
+<a class="cta" href="#demo">唤醒模拟 <span>↓</span></a>
+<figure><canvas aria-hidden="true"></canvas><figcaption>FIG. 01　 /　腕部体动示意</figcaption></figure>
+</div></div>
+<section id="about" class="wrap split"><div><small>01　 /　 OVERVIEW</small><h2>研究概述</h2></div>
+<div><h3>从上床到入睡的这段时间，闹钟该怎么算？</h3>
+<p>晚上 23 点启动计划，想睡够 8 小时。如果通常需要 20 分钟入睡，早上 7 点响铃时，预计睡眠时长只有 7 小时 40 分钟。</p>
+<p>本课题拟用个人历史记录估计入睡耗时，先算出预定提醒时间。临近起床时，再结合腕部体动寻找可提前提醒的时机，并记录提前唤醒可能损失的睡眠时长。</p></div></section>
+<div class="wash"><section class="wrap" id="demo"><small>02　 /　 SIMULATION</small><h2>唤醒模拟</h2>
+<p>模拟数据 · 假设 23:00 启动，目标睡眠 8 小时。调整下方条件，观察计划如何变化。</p>
+<div class="panel"><form>
+
+
+<label>预计入睡耗时 <output id="delay"></output><input type="range" id="latency" min="0" max="60" step="5" value="20"></label>
+<label>最迟起床时间 <output id="last"></output><input type="range" id="limit" min="420" max="510" step="5" value="450"></label>
+<label>提前提醒窗口 <output id="span"></output><input type="range" id="windowSize" min="5" max="30" step="5" value="20"></label>
+<label>腕部体动<select id="signal"><option>出现连续活动</option><option>活动较弱</option><option>数据缺失</option></select></label>
+<button type="reset">恢复示例 ↺</button></form>
+<div aria-live="polite"><div class="times"><div>预计入睡<b id="start"></b></div><div>预定提醒<b id="plan"></b></div><div>模拟提醒<b id="wake"></b></div></div>
+<svg id="plot" viewBox="0 0 540 148" role="img" aria-label="预定提醒前 30 分钟的模拟腕部活动，浅灰区表示允许提前的窗口"></svg>
+<div class="estimate">预计睡眠时长 <strong id="duration"></strong></div>
+<p id="reason"></p><button type="button" id="explain" aria-haspopup="dialog">查看计算过程　↗</button></div></div>
+<dialog id="sheet" aria-labelledby="sheetTitle">
+<div id="grip"><small>SIMULATION　 /　模拟数据</small><button id="closeSheet" aria-label="关闭" autofocus>×</button></div>
+<h2 id="sheetTitle">计算过程</h2>
+<ol id="steps"></ol>
+<p class="note">演示中用预计入睡耗时代替个人历史估计。体动强度采用模拟值，阈值不代表实验结论。</p>
+</dialog>
+<p class="note">示例规则仅用于解释流程。浅灰区域为允许提前的窗口，朱红线为模拟提醒时点。体动变化不能单独确认睡眠分期。</p></section></div>
+<section class="wrap" id="method"><small>03　 /　 METHOD</small><h2>研究方法</h2>
+<div class="cols"><article><i>01</i><h3>估计入睡耗时</h3><p>将每晚启动计划的时间和事后取得的参考入睡时间配对。用有效历史记录的中位数估计下一晚耗时，历史不足时使用默认值。</p></article>
+<article><i>02</i><h3>分析腕部体动</h3><p>对三轴加速度分窗，检查缺失与采样异常，提取活动强度和波动特征。以参考分期为标签，比较体动规则与随机森林等轻量分类方法对深睡风险的识别能力。</p></article>
+<article><i>03</i><h3>选择提醒时机</h3><p>仅在允许的时间窗内筛选候选点。若信号不足或没有合适时机，按预定时间提醒。另探索时序异常检测能否提供有效线索。</p></article></div>
+<h3>如何验证？</h3><p>按时间顺序比较个人估计与默认估计的误差。腕动实验按受试者分组，在相同窗口和最迟时点下回放固定提醒、体动规则、模型辅助三种策略，比较提前量、参考深睡阶段触发次数和回退比例。实际醒后感受还需单独验证。</p></section>
+<section id="data" class="wrap split"><div><small>04　 /　 SOURCES</small><h2>数据与文献</h2></div>
+<div><h3>拟用公开数据集</h3>
+<a class="row" href="https://physionet.org/content/bidsleep-dataset/1.0.0/">BIDSleep　·　多晚腕动与参考分期，主实验</a>
+<a class="row" href="https://physionet.org/content/sleep-accel/1.0.0/">Sleep-Accel　·　独立受试者，外部验证</a>
+<p class="note">公开记录的采集起点不等同于个人尝试入睡的时间。入睡补偿另用配对记录评估。</p>
+<details><summary>参考文献（5）</summary>
+<a class="row" href="https://doi.org/10.1109/TBME.2025.3612158">Song et al. · AI-Driven Sleep Staging Using Instantaneous Heart Rate and Accelerometry: Insights From an Apple Watch Study</a>
+<a class="row" href="https://doi.org/10.1093/sleep/zsz180">Walch et al. · Sleep stage prediction with raw acceleration and photoplethysmography heart rate data derived from a consumer wearable device</a>
+<a class="row" href="https://doi.org/10.3390/clockssleep6010013">Campanella et al. · The Efficacy of a Multimodal Bedroom-Based ‘Smart’ Alarm System on Mitigating the Effects of Sleep Inertia</a>
+<a class="row" href="https://doi.org/10.13209/j.0479-8023.2021.079">刘众等 · 基于ECG信号和体动信号的睡眠分期方法研究</a>
+<a class="row" href="https://doi.org/10.16337/j.1004-9037.2023.04.002">刘颖等 · 基于深度学习的自动睡眠分期研究综述</a></details></div></section>
+</main><footer class="wrap bar">周奕轩　·　北京交通大学<a href="#top">回到顶部 ↑</a></footer></body></html>
+
